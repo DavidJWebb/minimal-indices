@@ -16,13 +16,13 @@ namespace MinimalIndices
 
 namespace Coloring
 
-private def adjoin (x : ℕ) (l : List ℕ) : List ℕ :=
+def adjoin (x : ℕ) (l : List ℕ) : List ℕ :=
   if x ∈ l then l else x :: l
 
 private theorem adjoin_pr : Primrec₂ adjoin :=
   Primrec.ite (Enumeration.mem_pr.comp .fst .snd) .snd (Primrec.list_cons.comp .fst .snd)
 
-private def subsets (l : List ℕ) : List (List ℕ) :=
+def subsets (l : List ℕ) : List (List ℕ) :=
   l.foldr (fun x r => r ++ r.map (adjoin x)) [[]]
 
 private theorem subsets_pr : Primrec subsets :=
@@ -70,9 +70,9 @@ private theorem exists_subset {l : List ℕ} {U : Finset ℕ} (h : U ⊆ l.toFin
       rw [adjoin, ite_eq_right hn, List.toFinset_cons, he, Finset.insert_erase hx]
     · exact ⟨t, List.mem_append.mpr (.inl ht), he.trans (Finset.erase_eq_of_notMem hx)⟩
 
-private def longer (l r : List ℕ) := if r.length ≤ l.length then l else r
+def longer (l r : List ℕ) := if r.length ≤ l.length then l else r
 
-private def best (ls : List (List ℕ)) := ls.foldr longer []
+def best (ls : List (List ℕ)) := ls.foldr longer []
 
 private theorem best_pr : Primrec best :=
   Primrec.list_foldr (h := fun _ (p : List ℕ × List ℕ) => longer p.1 p.2)
@@ -96,7 +96,7 @@ private theorem best_spec (ls : List (List ℕ)) :
       exact ⟨ih.1.imp_right (List.mem_cons_of_mem _), fun t ht =>
         (List.mem_cons.mp ht).elim (fun e => e.symm ▸ le_of_not_ge h) (ih.2 t)⟩
 
-private def pairs (l : List ℕ) : List (ℕ × ℕ) :=
+def pairs (l : List ℕ) : List (ℕ × ℕ) :=
   (l.flatMap fun i => l.map (Prod.mk i)).filter (fun p => decide (p.1 < p.2))
 
 private theorem pairs_pr : Primrec pairs := by
@@ -104,7 +104,7 @@ private theorem pairs_pr : Primrec pairs := by
     Primrec.list_flatMap .id (Primrec.list_map .fst ((Primrec.snd.comp .fst).pair .snd))
   exact (Primrec.listFilter (Primrec.nat_lt.comp Primrec.fst Primrec.snd)).comp h
 
-private def constantColor (l : List ℕ) : Bool :=
+def constantColor (l : List ℕ) : Bool :=
   l.all fun y => y == l.getD 0 0
 
 private theorem constantColor_pr : Primrec constantColor :=
@@ -120,7 +120,7 @@ private theorem constantColor_iff (l : List ℕ) :
     rintro ⟨c, hc⟩ y hy
     exact (hc y hy).trans (hc x (by simp)).symm
 
-private def good (f : ℕ → ℕ → ℕ) (l : List ℕ) : Bool :=
+def good (f : ℕ → ℕ → ℕ) (l : List ℕ) : Bool :=
   constantColor ((pairs l).map (fun p => f p.1 p.2))
 
 private theorem good_iff (f : ℕ → ℕ → ℕ) (l : List ℕ) :
@@ -130,6 +130,73 @@ private theorem good_iff (f : ℕ → ℕ → ℕ) (l : List ℕ) :
   intro c
   simp [pairs]
   grind
+
+/-- Choose an actual list so it can serve as the state of a later computation. -/
+def largest (S : List ℕ) (f : ℕ → ℕ → ℕ) : List ℕ :=
+  best ((subsets S).filter (good f))
+
+theorem largest_spec (S : List ℕ) (f : ℕ → ℕ → ℕ) :
+    (largest S f).Nodup ∧ (largest S f).toFinset ⊆ S.toFinset ∧
+      HomogeneousPairs f (largest S f).toFinset ∧
+      ∀ U : Finset ℕ, U ⊆ S.toFinset → HomogeneousPairs f U →
+        U.card ≤ (largest S f).length := by
+  unfold largest
+  obtain ⟨hbest, hlen⟩ := best_spec ((subsets S).filter (good f))
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rcases hbest with h | h
+    · simp [h]
+    · exact (mem_subsets (List.mem_filter.mp h).1).1
+  · rcases hbest with h | h
+    · simp [h]
+    · exact (mem_subsets (List.mem_filter.mp h).1).2
+  · rcases hbest with h | h
+    · exact ⟨0, by simp [h]⟩
+    · exact (good_iff _ _).mp (List.mem_filter.mp h).2
+  · intro U hu hh
+    obtain ⟨t, ht, rfl⟩ := exists_subset hu
+    rw [List.toFinset_card_of_nodup (mem_subsets ht).1]
+    exact hlen t (List.mem_filter.mpr ⟨ht, (good_iff _ _).mpr hh⟩)
+
+/-- The order is inherited from the available list. Thus an interval stored
+in decreasing order remains in decreasing order when it is thinned. -/
+theorem largest_sublist (S : List ℕ) (f : ℕ → ℕ → ℕ) : List.Sublist (largest S f) S := by
+  have sub {l t : List ℕ} (ht : t ∈ subsets l) : List.Sublist t l := by
+    induction l generalizing t with
+    | nil =>
+      have : t = [] := by simpa [subsets] using ht
+      simp [this]
+    | cons x l ih =>
+      change t ∈ subsets l ++ (subsets l).map (adjoin x) at ht
+      rcases List.mem_append.mp ht with ht | ht
+      · exact (ih ht).cons x
+      obtain ⟨u, hu, rfl⟩ := List.mem_map.mp ht
+      unfold adjoin
+      split
+      · exact (ih hu).cons x
+      · exact (ih hu).cons_cons x
+  unfold largest
+  rcases (best_spec ((subsets S).filter (good f))).1 with h | h
+  · simp [h]
+  exact sub (List.mem_filter.mp h).1
+
+theorem filter_pr {α β : Type} [Primcodable α] [Primcodable β]
+    {l : α → List β} {f : α → β → Bool} (hl : Primrec l) (hf : Primrec₂ f) :
+    Primrec fun a => (l a).filter (f a) := by
+  have hg : Primrec₂ (fun a => Option.guard (fun x => f a x)) := by
+    refine (Primrec.cond hf (Primrec.option_some.comp .snd) (.const none)).of_eq ?_
+    intro v
+    simp [Option.guard, Bool.cond_eq_ite]
+  exact (Primrec.listFilterMap hl hg).of_eq fun a => by simp [List.filterMap_eq_filter]
+
+theorem largest_pr {α : Type} [Primcodable α] {S : α → List ℕ} {f : α → ℕ → ℕ → ℕ}
+    (hS : Primrec S) (hf : Primrec (fun t : α × ℕ × ℕ => f t.1 t.2.1 t.2.2)) :
+    Primrec fun a => largest (S a) (f a) := by
+  have hg : Primrec₂ (fun a l => good (f a) l) := by
+    have hp : Primrec (fun v : α × List ℕ => pairs v.2) := pairs_pr.comp .snd
+    have hc : Primrec₂ (fun (v : α × List ℕ) (q : ℕ × ℕ) => f v.1 q.1 q.2) :=
+      hf.comp ((Primrec.fst.comp .fst).pair .snd)
+    exact constantColor_pr.comp (Primrec.list_map hp hc)
+  exact best_pr.comp (filter_pr (subsets_pr.comp hS) hg)
 
 end Coloring
 
@@ -151,23 +218,8 @@ theorem computable_largest_homogeneous
     have hc : Computable₂ (fun (a : ℕ × List ℕ) (q : ℕ × ℕ) => f a.1 q.1 q.2) :=
       hf.comp ((Computable.fst.comp .fst).pair .snd)
     exact constantColor_pr.to_comp.comp (mapWith hp hc)
-  let candidates := fun p => (subsets (S p)).filter (good (f p))
-  have hc : Computable candidates := filterWith (subsets_pr.to_comp.comp hS) hg
-  refine ⟨fun p => best (candidates p), best_pr.to_comp.comp hc, fun p => ?_⟩
-  obtain ⟨hbest, hlen⟩ := best_spec (candidates p)
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rcases hbest with h | h
-    · simp [h]
-    · exact (mem_subsets (List.mem_filter.mp h).1).1
-  · rcases hbest with h | h
-    · simp [h]
-    · exact (mem_subsets (List.mem_filter.mp h).1).2
-  · rcases hbest with h | h
-    · exact ⟨0, by simp [h]⟩
-    · exact (good_iff _ _).mp (List.mem_filter.mp h).2
-  · intro U hu hh
-    obtain ⟨t, ht, rfl⟩ := exists_subset hu
-    rw [List.toFinset_card_of_nodup (mem_subsets ht).1]
-    exact hlen t (List.mem_filter.mpr ⟨ht, (good_iff _ _).mpr hh⟩)
+  exact ⟨fun p => largest (S p) (f p),
+    best_pr.to_comp.comp (filterWith (subsets_pr.to_comp.comp hS) hg),
+    fun p => largest_spec _ _⟩
 
 end MinimalIndices

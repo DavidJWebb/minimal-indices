@@ -10,7 +10,7 @@ K \nleq_{\mathrm{tt}} M
 M \equiv_{\mathrm{wtt}} K'.
 $$
 
-**The background is complete. The priority construction is unwritten.** The 61 theorems in the original background outline have proofs, including all 54 that initially had a `sorry`. The remaining task is to construct $\varphi$ and a c.e. set $D$ satisfying the hypotheses of [`conclude_main`](MinimalIndices/Background.lean).
+**The computable schedule and FIN decoder are complete.** All 61 theorems in the original background outline have proofs, including the 54 that initially had a `sorry`. The remaining construction problem is to realize the schedule by an acceptable numbering whose minimal indices have the required shape and coding law.
 
 ## Progress by section
 
@@ -29,26 +29,27 @@ Each row tracks one proof obligation. Update its status and source link when the
 | §2.1 | Meyer’s reduction and its behavior on the empty and full oracles | Complete | [Meyer](MinimalIndices/Meyer.lean) |
 | Appendix, Lemma 3.3 | Uniform $V_e$, initial segments and $\mathrm{MIN}_\varphi\leq_1\mathrm{FIN}$ | Complete | [Agreement](MinimalIndices/Agreement.lean) |
 | §3.1 | Finite Ramsey bound for pairs and effective choice of a largest homogeneous set | Complete | [Ramsey](MinimalIndices/Ramsey.lean), [Coloring](MinimalIndices/Coloring.lean) |
-| §3.1 | Color pairs by induced tables and exclude an output vector | Unwritten | Prove the restriction lemma for the two allowed interval shapes. |
+| §3.1 | Color pairs by induced tables and exclude an output vector | Complete | [Tables](MinimalIndices/Tables.lean) |
 | §3.2 | Column functions, reserved copies and the final triple | Unwritten | Describe the rows of $\varphi$ within one interval. |
-| §3.3 | Endpoint bounds and the action of one requirement | Unwritten | Compute the interval sizes and formalize the descending pass through the tables. |
-| §3.4 | Computable schedule and graph enumeration | Unwritten | Define the stage updates and prove uniform computability. |
-| §3.5 | Injuries, consistency, acceptability and shape | Unwritten | Show stabilization, single-valuedness and the final pattern of minimal indices. |
-| §3.5 | Diagonalization and recovery of $\mathrm{FIN}$ | Unwritten | Prove $D\nleq_{\mathrm{tt}}M$ and $\mathrm{FIN}\leq_{\mathrm{wtt}}M$ for the construction. |
+| §3.3 | Endpoint bounds, remaining reserve and the descending pass | Complete | [Endpoints](MinimalIndices/Endpoints.lean), [Action](MinimalIndices/Action.lean) |
+| §§3.3–3.4 | Wait for tables, act once and enumerate $D$ on disjoint inputs | Complete | [Diagonal](MinimalIndices/Diagonal.lean) |
+| §3.4, steps 1–3 | Computable history, recorded columns and former middle indices | Complete | [Schedule](MinimalIndices/Schedule.lean) |
+| §3.4, step 4 | Graph enumeration | Unwritten | Use earlier snapshots to compute the current extension counts. |
+| §3.5 | At most $2n+2$ changes, stabilization, avoidance and persistence | Complete | [Triples](MinimalIndices/Triples.lean), [Injury](MinimalIndices/Injury.lean) |
+| §3.5 | One c.e. set $D$ defeating every oracle with an allowed shape | Complete | [Diagonal](MinimalIndices/Diagonal.lean), [Injury](MinimalIndices/Injury.lean) |
+| §3.5 | Consistency, acceptability, shape and odd coding for the numbering | Unwritten | Prove the last-triple lemma and identify the limit rows. |
+| §3.5 | Recover $\mathrm{FIN}$ from the history, shape and odd coding | Complete | [Recovery](MinimalIndices/Recovery.lean) |
 | §3.5 | Final deduction from those two properties | Complete | [`conclude_main`](MinimalIndices/Background.lean) |
-| Theorem 3.1 | Existence of the required acceptable numbering | Unwritten | Supply the constructed witnesses to `conclude_main`. |
+| Theorem 3.1 | Existence of the required acceptable numbering | Unwritten | Apply `Schedule.conclude` to the realization. |
 | Corollary 3.9 | Three tt-degree conclusions under the reduction hypotheses | Complete | [`tt_consequences`](MinimalIndices/Background.lean) |
 | Corollary 3.9 | Apply the conclusions to the numbering of Theorem 3.1 | Unwritten | Instantiate the general result with the constructed $M$. |
 
-## What the construction must supply
+## How the proofs fit together
 
-The first three steps at each stage choose triples and enumerate $D$. Only the fourth reads the graph of $\varphi$. This separates the proof into two construction lemmas and a decoder.
-
-1. **Build the schedule.** Partition $[2,\infty)$ into computable intervals $I_n=[p_n,p_{n+1})$. Enumerate a computable history of triples with final values $(a_n,b_n,c_n)$. Bound changes in $I_n$ by $2n+2$. Prove that the same c.e. set $D$ defeats every oracle $B$ for which each $B\cap I_n$ is either $[a_n,b_n)$ or $[a_n,c_n)$. Once a requirement thins the available endpoints, every later triple must respect that restriction.
-2. **Realize the schedule.** Enumerate a single-valued graph. In $I_{2m}$ preserve the rightmost copy of $\theta_m$ and the earlier middle copies. Use graph snapshots through stage $s$ to form $V_{b,s+1}$. Prove the allowed shape for $M$ and the coding law $b_{2m+1}\in M\iff m\in\mathrm{FIN}$.
-3. **Recover FIN.** Read the odd interval below $p_{2m+2}$. Its first 1 identifies the final left endpoint. Search the history for that triple and return the bit at its middle position. The search may diverge on a false prefix, which is why this gives a wtt reduction.
-
-The decoder is a useful next step. It can be proved from a computable history, strict leftward movement, the shape condition and the coding law before the full stage construction is available.
+1. **Build the schedule.** The endpoints start at $p_0=2$. The descending pass chooses a largest homogeneous subset in each affected interval. The pools are stored in decreasing order, with the current triple at the head. Each replacement drops these three entries before any further thinning. The proof of the reserve counts the requirements and recorded columns that can still cause changes. The algorithm never queries that count.
+2. **Prove diagonalization.** `Schedule.schedule` gives final triples $T$ and one c.e. set $D$ such that $D\nleq_{\mathrm{tt}} B$ for every $B$ with $B\cap I_n=[a_n,b_n)$ or $[a_n,c_n)$ for all $n$. The vector chosen by $R_e$ is outside the final table’s range. Later triples keep all three endpoints in the sets selected by the pass.
+3. **Realize the schedule.** This is the open step. The history records intermediate choices, so the graph can preserve every former middle copy of $\theta_m$ in $I_{2m}$. The last index of that interval must give a computable translation. The graph must also give the allowed shape for $M$ and $b_{2m+1}\in M\iff m\in\mathrm{FIN}$.
+4. **Recover FIN.** The decoder uses the prefix below $p_{2m+2}$. Its first 1 in the odd interval identifies the final left endpoint. The decoder searches the computable history for that triple and returns the bit at its middle index. The proof uses no computable settling time. On the empty oracle the search diverges.
 
 ## Using the library
 
@@ -59,17 +60,20 @@ lake exe cache get
 lake build
 ```
 
-The import below exposes all the background results.
+The root import exposes the background and construction.
 
 ```lean
-import MinimalIndices.Background
+import MinimalIndices
 
 open MinimalIndices
 
 #check MIN_oneOne_FIN
 #check schaefer
-#check conclude_main
-#print axioms conclude_main
+#check Rows.coloring
+#check Schedule.injury_bound
+#check Schedule.schedule
+#check Recovery.decode_correct
+#print axioms Schedule.conclude
 ```
 
 `CE A` abbreviates Mathlib’s `REPred (· ∈ A)`. The reference numbering $\theta$ fixes $W_e$, $K$ and $\mathrm{FIN}$ independently of $\varphi$. A tt decoder is total on every Boolean prefix. A wtt decoder has a computable use and need only converge on the true prefix. The jump interface uses the halting predicate directly because the upstream jump function returns 0 for a positive answer.

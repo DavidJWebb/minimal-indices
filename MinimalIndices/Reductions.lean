@@ -266,7 +266,7 @@ theorem tableAt_mono {e s t x : ℕ} {T : TruthTable}
   obtain ⟨y, hy, rfl⟩ := Option.map_eq_some_iff.mp h
   exact Option.map_eq_some_iff.mpr ⟨y, θs_mono hst hy, rfl⟩
 
-private theorem readTable_pr : Primrec₂ readTable := by
+theorem readTable_pr : Primrec₂ readTable := by
   have hmem : Primrec₂ fun (xs : List (List Bool)) (σ : List Bool) => xs.contains σ := by
     have h : Primrec₂ (fun (s t : List Bool) => s == t) :=
       Primrec.eq.decide.of_eq (by intro s t; apply Bool.eq_iff_iff.mpr; simp)
