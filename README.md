@@ -1,6 +1,6 @@
 # Minimal indices and truth-table reducibility
 
-A Lean 4 formalization of David J. Webb’s *On Meyer’s Minimal Indices Question*. The formalization covers the results through Corollary 3.9 and the appendix, with no `sorry` placeholders.
+An AI-generated Lean 4 formalization of *On Meyer’s Minimal Indices Question*.
 
 [Main theorems](MinimalIndices/Main.lean) · [Build and import](#build-and-import) · [Proof outline](#proof-outline) · [File guide](#file-guide) · [Dependencies and credits](#dependencies-and-credits)
 
