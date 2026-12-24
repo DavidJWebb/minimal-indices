@@ -1,4 +1,6 @@
 /-
+SPDX-License-Identifier: Apache-2.0
+
 Copyright (c) 2026 Alexey Milovanov. All rights reserved.
 Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
 Authors: Alexey Milovanov

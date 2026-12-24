@@ -1,7 +1,10 @@
 /-
+SPDX-License-Identifier: CC-BY-4.0
+
 Based on Liuning Peng, TensorSliceObstructions.lean, "MulticolorRamsey".
 https://gist.github.com/Magicalliuning/ad96f8b7fd123b312ef1cfec2d915420/dc4a68fcb94c1be1d2d5a65c25dcb08894fd7910
-Used under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+This file, including the adaptation, is licensed under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
 This version uses positive target sizes d i + 1, and specializes to vertices in ℕ.
 -/
 module

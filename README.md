@@ -2,7 +2,7 @@
 
 An AI-generated Lean 4 formalization of *On Meyer’s Minimal Indices Question*.
 
-[Main theorems](MinimalIndices/Main.lean) · [Build and import](#build-and-import) · [Proof outline](#proof-outline) · [File guide](#file-guide) · [Dependencies and credits](#dependencies-and-credits)
+[Main theorems](MinimalIndices/Main.lean) · [Build and import](#build-and-import) · [Proof outline](#proof-outline) · [File guide](#file-guide) · [Dependencies and credits](#dependencies-and-credits) · [License](#license)
 
 ## Meyer’s question
 
@@ -175,9 +175,15 @@ The [Lake configuration](lakefile.toml) declares two direct dependencies. The [m
 
 These sources do not require additional Lake packages.
 
-- Alexey Milovanov’s [Approximation.lean](https://github.com/AlexeyMilovanov/ComputabilityTheory/blob/ab8a46f160f48a8591db29cf22a39b00f020b72e/ComputabilityTheory/Enumeration/Approximation.lean) and [Stage.lean](https://github.com/AlexeyMilovanov/ComputabilityTheory/blob/ab8a46f160f48a8591db29cf22a39b00f020b72e/ComputabilityTheory/Enumeration/Stage.lean) supply the finite-stage proofs adapted in [Enumeration.lean](MinimalIndices/Enumeration.lean) under [Apache 2.0](LICENSES/Apache-2.0.txt). The adaptation uses lists and handles uniformly computable families.
+- Alexey Milovanov’s [Approximation.lean](https://github.com/AlexeyMilovanov/ComputabilityTheory/blob/ab8a46f160f48a8591db29cf22a39b00f020b72e/ComputabilityTheory/Enumeration/Approximation.lean) and [Stage.lean](https://github.com/AlexeyMilovanov/ComputabilityTheory/blob/ab8a46f160f48a8591db29cf22a39b00f020b72e/ComputabilityTheory/Enumeration/Stage.lean) supply the finite-stage proofs adapted in [Enumeration.lean](MinimalIndices/Enumeration.lean) under [Apache 2.0](LICENSES/Apache-2.0.txt). The adaptation uses lists and handles uniformly computable families. See also the [upstream attribution notices](https://github.com/AlexeyMilovanov/ComputabilityTheory/blob/ab8a46f160f48a8591db29cf22a39b00f020b72e/NOTICE.md).
 - [Liuning Peng’s multicolor Ramsey argument](https://gist.github.com/Magicalliuning/ad96f8b7fd123b312ef1cfec2d915420/dc4a68fcb94c1be1d2d5a65c25dcb08894fd7910) is adapted in [Ramsey.lean](MinimalIndices/Ramsey.lean) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The specialization to natural-number vertices retains the bound $c^{c(k-1)}$.
 - [Webb’s formalization of c.e. sets](https://github.com/DavidJWebb/Formalization_of_Computability/blob/bacd1e88061a4930e7c06862a980cd356cb86805/FormalizationOfComputability/Phi.lean) and [Kjos-Hanssen’s tt-auto](https://github.com/bjoernkjoshanssen/tt-auto/tree/968b04527849fc6e2e3b055f53733b6c06ae7fdb/RequestProject/TT) informed the indexing and join arguments.
+
+## License
+
+The [Apache License 2.0](LICENSE) applies to this project, including the code adapted from Alexey Milovanov in [Enumeration.lean](MinimalIndices/Enumeration.lean).
+
+The one exception is [Ramsey.lean](MinimalIndices/Ramsey.lean), which adapts Liuning Peng’s proof. The entire file is licensed under [Creative Commons Attribution 4.0 International](LICENSES/CC-BY-4.0.txt).
 
 ## Formalization status
 
