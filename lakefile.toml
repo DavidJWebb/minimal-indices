@@ -13,3 +13,11 @@ rev = "5c0ad2b26b9aeea24294c306ea1deca6c29ffc05"
 
 [[lean_lib]]
 name = "MinimalIndices"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

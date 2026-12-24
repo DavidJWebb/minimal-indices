@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "MinimalIndices.Palomar.fin_complete",
+    "MinimalIndices.Palomar.meyer",
+    "MinimalIndices.Palomar.kinber",
+    "MinimalIndices.Palomar.distinct_degrees"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

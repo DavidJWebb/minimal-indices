@@ -2,7 +2,7 @@
 
 An AI-generated Lean 4 formalization of *On Meyer’s Minimal Indices Question*.
 
-[Main theorems](MinimalIndices/Main.lean) · [Build and import](#build-and-import) · [Proof outline](#proof-outline) · [File guide](#file-guide) · [Dependencies and credits](#dependencies-and-credits) · [License](#license)
+[Main theorems](MinimalIndices/Main.lean) · [Build and import](#build-and-import) · [Palomar verification](#palomar-verification) · [Proof outline](#proof-outline) · [File guide](#file-guide) · [Dependencies and credits](#dependencies-and-credits) · [License](#license)
 
 ## Meyer’s question
 
@@ -78,6 +78,16 @@ open MinimalIndices
 Both results depend only on `propext`, `Classical.choice` and `Quot.sound`. The definition of `Construction.φ` uses choice to name the numbering determined by the enumerated graph. The proof of `Construction.φ_acceptable` includes its uniform partial computability.
 
 [MinimalIndices.lean](MinimalIndices.lean) publicly imports `MinimalIndices.Main`, which brings in the entire project. For a smaller import, use `import MinimalIndices.Background` for the background theorems, `import MinimalIndices.Reductions` for tt and wtt reducibility, or `import MinimalIndices.Numbering` for the basic computability definitions.
+
+## Palomar verification
+
+[Challenge.lean](Challenge.lean) states four results using only Mathlib imports. [Solution.lean](Solution.lean) supplies the proofs from the library. The four `sorry` placeholders in the challenge mark the statements for Comparator. The solution and the main library do not import the challenge.
+
+The statement of `meyer` chooses a single acceptable numbering for Theorem 3.1 and Corollary 3.9. It then quantifies over every set $J$ many-one complete among the sets c.e. in $K$. Each such $J$ is many-one equivalent to $K'$, so the tt and wtt conclusions transfer. The declaration `fin_complete` gives $\mathrm{FIN}$ as an explicit example. The other two statements cover Kinber’s example and the existence of two distinct tt-degrees.
+
+On the `palomar` branch, run `lake build Challenge Solution` to build both targets. They declare the same names in separate modules. [comparator.json](comparator.json) lists the declarations and permitted axioms. [formalization.yaml](formalization.yaml) records the sources, scope and credits.
+
+The [Palomar workflow](.github/workflows/palomar.yml) runs the full mechanical preflight on pushes to this branch. [View the runs and reports](https://github.com/DavidJWebb/minimal-indices/actions?query=branch%3Apalomar). Submission and registration are separate steps.
 
 ## Proof outline
 

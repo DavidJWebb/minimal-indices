@@ -1,0 +1,168 @@
+version: "v0.4"
+
+project:
+  name: "On Meyer's Minimal Indices Question"
+  description: >-
+    Fix the diagonal halting set K. For an acceptable numbering of the partial
+    computable functions, let M consist of the least indices of the functions
+    in that numbering. Meyer asked whether M must have the truth-table degree
+    of the jump of K. We construct an acceptable numbering for which M is
+    weak truth-table equivalent to the jump of K, yet K does not truth-table
+    reduce to M. For this same numbering, M and K are truth-table incomparable,
+    M is strictly truth-table below the jump of K, and the join of M and K
+    has the truth-table degree of that jump. A second acceptable numbering realizes
+    Kinber's positive example. Thus the truth-table degree of the minimal
+    indices depends on the numbering.
+  authors: ["David J. Webb"]
+  responsible_maintainers: ["David J. Webb"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.LO"]
+  msc2020: ["03D30", "03D25", "03D45"]
+
+sources:
+  - title: "On Meyer's Minimal Indices Question"
+    authors: ["David J. Webb"]
+    type: paper
+    location: "Manuscript of 24 December 2026, Theorem 3.1 and Corollary 3.9"
+    relationship: formalizes
+    note: >-
+      The source is the author's manuscript. The repository README gives
+      the statements, the priority construction and a guide to the Lean files.
+      The selected statements concern the single numbering constructed in
+      Section 3. The other example is credited separately below.
+  - title: "Program size in restricted programming languages"
+    authors: ["Albert R. Meyer"]
+    type: paper
+    id: "https://doi.org/10.1016/S0019-9958(72)90592-X"
+    relationship: background
+    note: "Meyer's Turing degree result and his question about truth-table reducibility."
+  - title: "On btt-Degrees of Sets of Minimal Numbers in Gödel Numberings"
+    authors: ["Jefim Kinber"]
+    type: paper
+    id: "https://doi.org/10.1002/malq.19770231303"
+    location: "Section 6"
+    relationship: independently-proves
+    note: >-
+      Positive.lean gives a direct construction for the existence of an
+      acceptable numbering with truth-table complete minimal indices at
+      the second jump.
+  - title: "A guided tour of minimal indices and shortest descriptions"
+    authors: ["Marcus Schaefer"]
+    type: paper
+    id: "https://doi.org/10.1007/s001530050112"
+    location: "Section 8"
+    relationship: background
+    note: >-
+      The criterion formalized in MinimalIndices.schaefer motivates the
+      two requirements on the constructed numbering.
+
+related_formalizations:
+  - id: "https://github.com/bjoernkjoshanssen/lattice-initial-segments/tree/5c0ad2b26b9aeea24294c306ea1deca6c29ffc05"
+    relationship: builds-on
+    note: >-
+      Bjørn Kjos-Hanssen's library supplies computability on lists, oracle
+      machines, the relative Post theorem and completeness of non-totality.
+      Only the proof imports this dependency.
+  - id: "https://github.com/AlexeyMilovanov/ComputabilityTheory/tree/ab8a46f160f48a8591db29cf22a39b00f020b72e"
+    relationship: adapts
+    note: >-
+      Enumeration.lean adapts Alexey Milovanov's finite-stage enumeration
+      proofs to lists and uniform families. See its Apache-2.0 notice.
+  - id: "https://gist.github.com/Magicalliuning/ad96f8b7fd123b312ef1cfec2d915420/dc4a68fcb94c1be1d2d5a65c25dcb08894fd7910"
+    relationship: adapts
+    note: >-
+      Ramsey.lean adapts Liuning Peng's multicolor Ramsey argument to
+      natural-number vertices and positive target sizes. The entire file is
+      distributed under CC BY 4.0, as stated in its header and the README.
+  - id: "https://github.com/DavidJWebb/Formalization_of_Computability/tree/bacd1e88061a4930e7c06862a980cd356cb86805"
+    relationship: other
+    note: "Webb's treatment of c.e. sets informed the indexing arguments."
+  - id: "https://github.com/bjoernkjoshanssen/tt-auto/tree/968b04527849fc6e2e3b055f53733b6c06ae7fdb"
+    relationship: other
+    note: "Kjos-Hanssen's formalization informed the truth-table and join arguments."
+
+status:
+  scope: >-
+    The negative answer for acceptable numberings, the consequences for
+    the same witness, the independent positive example and the difference
+    between the resulting degrees. No Kolmogorov bound is asserted.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  main_results:
+    - declaration: MinimalIndices.Palomar.fin_complete
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: MinimalIndices.Palomar.meyer
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: MinimalIndices.Palomar.kinber
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: MinimalIndices.Palomar.distinct_degrees
+      file: Solution.lean
+      comparator_config: comparator.json
+
+automation:
+  methods:
+    - method: agent
+      framework: "OpenAI ChatGPT"
+      models: ["ChatGPT 6.3 (Astra)"]
+      tool_setup: >-
+        The manuscript credits this system with literature research, revision,
+        simplifications to the coloring lemma and priority argument, and work
+        on the Lean formalization.
+    - method: agent
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Preparation of the Comparator statements, proof wrappers, metadata
+        and documentation from the manuscript and existing Lean development.
+  notes: >-
+    David J. Webb supplied the manuscript and directed the formalization.
+    The Lean code was AI-generated. The project incorporates the earlier
+    formalizations credited above.
+
+acknowledgements: >-
+  Bjørn Kjos-Hanssen assisted with setting up the Lean repository.
+
+fidelity:
+  divergences: >-
+    The proof uses a fixed universal oracle halting set K' from
+    lattice-initial-segments. The statement ranges over all J many-one
+    complete among the sets c.e. in K. K' is such a set, and each such
+    J is many-one equivalent to K', so the tt and wtt conclusions transfer.
+    The numbering is chosen before J. The separate fin_complete statement
+    supplies FIN as an explicit member of this class.
+    The manuscript cites one-one equivalence of FIN and K'. The proof uses
+    the many-one equivalence in FIN_manyOneEquiv_K'. Both directions imply
+    truth-table reductions, which suffice for the conclusions of Theorem 3.1
+    and Corollary 3.9. No one-one completeness claim is made for FIN here.
+    The reduction definitions use Boolean prefixes. The theorems
+    tt_iff_total_functional and wtt_iff_bounded_machine in Reductions.lean
+    connect the prefix definitions with the oracle formulations.
+
+alignment:
+  namespace: MinimalIndices.Palomar
+  statements:
+    - source: "Theorem 3.1 and Corollary 3.9"
+      lean: "MinimalIndices.Palomar.meyer"
+      note: "Construction.φ_degrees and corollary_3_9 use the same Construction.φ."
+    - source: "Completeness of FIN"
+      lean: "MinimalIndices.Palomar.fin_complete"
+      note: "Uses ceIn_K_iff_sigma02, sigma02_FIN and FIN_manyOneEquiv_K'."
+    - source: "Kinber's positive example"
+      lean: "MinimalIndices.Palomar.kinber"
+      note: "Uses exists_acceptable_tt_complete."
+    - source: "Dependence on the acceptable numbering"
+      lean: "MinimalIndices.Palomar.distinct_degrees"
+      note: "Uses exists_two_tt_degrees."
+
+review:
+  status: unchecked
+  notes: >-
+    No independent human review is claimed. The statements were compared
+    with Section 3 of the manuscript and the repository source during
+    preparation. The four placeholders in Challenge.lean specify targets
+    for Comparator. Their counterparts in Solution.lean supply proof terms.
