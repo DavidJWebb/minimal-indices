@@ -1,2 +1,2 @@
 module
-public import MinimalIndices.Injury
+public import MinimalIndices.Main

@@ -2,7 +2,7 @@
 
 A Lean 4 formalization of David J. Webb’s *On Meyer’s Minimal Indices Question*.
 
-The main goal is Theorem 3.1. Construct an acceptable numbering $\varphi$ whose set of minimal indices $M=\mathrm{MIN}_\varphi$ satisfies
+**Theorem 3.1.** There exists an acceptable numbering $\varphi$ whose set of minimal indices $M=\mathrm{MIN}_\varphi$ satisfies
 
 $$
 K \nleq_{\mathrm{tt}} M
@@ -10,7 +10,16 @@ K \nleq_{\mathrm{tt}} M
 M \equiv_{\mathrm{wtt}} K'.
 $$
 
-**The computable schedule and FIN decoder are complete.** All 61 theorems in the original background outline have proofs, including the 54 that initially had a `sorry`. The remaining construction problem is to realize the schedule by an acceptable numbering whose minimal indices have the required shape and coding law.
+For this same numbering, Corollary 3.9 gives
+
+$$
+M\perp_{\mathrm{tt}} K,\qquad M<_{\mathrm{tt}} K',\qquad
+M\oplus K\equiv_{\mathrm{tt}} K'.
+$$
+
+[Main.lean](MinimalIndices/Main.lean) exports `exists_acceptable_tt_incomplete` and `corollary_3_9`. The witness is `Construction.φ`. Comparing it with the positive example gives `exists_two_tt_degrees`.
+
+**All sections of the Lean plan are complete.** All 61 results from the background outline have proofs, including the 54 originally marked `sorry`. The scope is the active proof through Corollary 3.9, including the appendix, Meyer’s reduction and the background results. The separate Kolmogorov-numbering questions are outside this plan.
 
 ## Progress by section
 
@@ -30,26 +39,35 @@ Each row tracks one proof obligation. Update its status and source link when the
 | Appendix, Lemma 3.3 | Uniform $V_e$, initial segments and $\mathrm{MIN}_\varphi\leq_1\mathrm{FIN}$ | Complete | [Agreement](MinimalIndices/Agreement.lean) |
 | §3.1 | Finite Ramsey bound for pairs and effective choice of a largest homogeneous set | Complete | [Ramsey](MinimalIndices/Ramsey.lean), [Coloring](MinimalIndices/Coloring.lean) |
 | §3.1 | Color pairs by induced tables and exclude an output vector | Complete | [Tables](MinimalIndices/Tables.lean) |
-| §3.2 | Column functions, reserved copies and the final triple | Unwritten | Describe the rows of $\varphi$ within one interval. |
+| §3.2 | Column functions, reserved copies and the final triple | Complete | [Limit](MinimalIndices/Limit.lean), [Columns](MinimalIndices/Columns.lean) |
 | §3.3 | Endpoint bounds, remaining reserve and the descending pass | Complete | [Endpoints](MinimalIndices/Endpoints.lean), [Action](MinimalIndices/Action.lean) |
 | §§3.3–3.4 | Wait for tables, act once and enumerate $D$ on disjoint inputs | Complete | [Diagonal](MinimalIndices/Diagonal.lean) |
 | §3.4, steps 1–3 | Computable history, recorded columns and former middle indices | Complete | [Schedule](MinimalIndices/Schedule.lean) |
-| §3.4, step 4 | Graph enumeration | Unwritten | Use earlier snapshots to compute the current extension counts. |
+| §3.4, step 4 | Graph enumeration from earlier snapshots | Complete | [Graph](MinimalIndices/Graph.lean) |
 | §3.5 | At most $2n+2$ changes, stabilization, avoidance and persistence | Complete | [Triples](MinimalIndices/Triples.lean), [Injury](MinimalIndices/Injury.lean) |
 | §3.5 | One c.e. set $D$ defeating every oracle with an allowed shape | Complete | [Diagonal](MinimalIndices/Diagonal.lean), [Injury](MinimalIndices/Injury.lean) |
-| §3.5 | Consistency, acceptability, shape and odd coding for the numbering | Unwritten | Prove the last-triple lemma and identify the limit rows. |
+| §3.5 | Consistency, acceptability, shape and odd coding for the numbering | Complete | [Limit](MinimalIndices/Limit.lean), [Columns](MinimalIndices/Columns.lean) |
 | §3.5 | Recover $\mathrm{FIN}$ from the history, shape and odd coding | Complete | [Recovery](MinimalIndices/Recovery.lean) |
 | §3.5 | Final deduction from those two properties | Complete | [`conclude_main`](MinimalIndices/Background.lean) |
-| Theorem 3.1 | Existence of the required acceptable numbering | Unwritten | Apply `Schedule.conclude` to the realization. |
+| Theorem 3.1 | Existence of the required acceptable numbering | Complete | [`exists_acceptable_tt_incomplete`](MinimalIndices/Main.lean) |
 | Corollary 3.9 | Three tt-degree conclusions under the reduction hypotheses | Complete | [`tt_consequences`](MinimalIndices/Background.lean) |
-| Corollary 3.9 | Apply the conclusions to the numbering of Theorem 3.1 | Unwritten | Instantiate the general result with the constructed $M$. |
+| Corollary 3.9 | Apply the conclusions to the numbering of Theorem 3.1 | Complete | [`corollary_3_9`](MinimalIndices/Main.lean) |
 
 ## How the proofs fit together
 
 1. **Build the schedule.** The endpoints start at $p_0=2$. The descending pass chooses a largest homogeneous subset in each affected interval. The pools are stored in decreasing order, with the current triple at the head. Each replacement drops these three entries before any further thinning. The proof of the reserve counts the requirements and recorded columns that can still cause changes. The algorithm never queries that count.
 2. **Prove diagonalization.** `Schedule.schedule` gives final triples $T$ and one c.e. set $D$ such that $D\nleq_{\mathrm{tt}} B$ for every $B$ with $B\cap I_n=[a_n,b_n)$ or $[a_n,c_n)$ for all $n$. The vector chosen by $R_e$ is outside the final table’s range. Later triples keep all three endpoints in the sets selected by the pass.
-3. **Realize the schedule.** This is the open step. The history records intermediate choices, so the graph can preserve every former middle copy of $\theta_m$ in $I_{2m}$. The last index of that interval must give a computable translation. The graph must also give the allowed shape for $M$ and $b_{2m+1}\in M\iff m\in\mathrm{FIN}$.
+3. **Realize the schedule.** In $I_{2m}$ every middle index ever chosen and the reserved last index copy $\theta_m$. This gives the translation $m\mapsto p_{2m+1}-1$. In each interval, ordinary rows between $b$ and $c$ grow into the full column at $a$ exactly when the extension count is unbounded. For even intervals Lemma 3.3 links boundedness to $b\in M$. For odd intervals boundedness gives $b_{2m+1}\in M\iff m\in\mathrm{FIN}$.
 4. **Recover FIN.** The decoder uses the prefix below $p_{2m+2}$. Its first 1 in the odd interval identifies the final left endpoint. The decoder searches the computable history for that triple and returns the bit at its middle index. The proof uses no computable settling time. On the empty oracle the search diverges.
+
+## Stages in Lean
+
+Two timing conventions make the finite computations explicit.
+
+- The schedule subdivides each stage into individual actions and column checks. The history includes triples replaced within a stage. Before an interval becomes active its history repeats its initial triple. The graph uses the triple at the end of the stage and remembers all former middle indices.
+- At stage $s$ the graph considers triples $(x,y,v)$ of code at most $s$. The list of earlier snapshots supplies the data for $V_{b,s}$ through stage $s-1$. The proofs of `G_copy` and `G_ordinary` show that this enumeration gives exactly the intended rows in the limit.
+
+The Ramsey bounds are symbolic. Even the first interval is too large for direct evaluation. The computability proofs establish uniform procedures without running the construction on concrete inputs.
 
 ## Using the library
 
@@ -67,14 +85,17 @@ import MinimalIndices
 
 open MinimalIndices
 
-#check MIN_oneOne_FIN
-#check schaefer
-#check Rows.coloring
-#check Schedule.injury_bound
-#check Schedule.schedule
-#check Recovery.decode_correct
-#print axioms Schedule.conclude
+#check Construction.φ_acceptable
+#check Construction.φ_diagonal
+#check Construction.φ_recovery
+#check exists_acceptable_tt_incomplete
+#check corollary_3_9
+#print axioms exists_acceptable_tt_incomplete
+#print axioms corollary_3_9
+#print axioms exists_two_tt_degrees
 ```
+
+The expected axiom list for each of these results is `propext`, `Classical.choice` and `Quot.sound`. The definition of `Construction.φ` uses choice to name the numbering with the enumerated graph. Its partial computability is included in `Construction.φ_acceptable`.
 
 `CE A` abbreviates Mathlib’s `REPred (· ∈ A)`. The reference numbering $\theta$ fixes $W_e$, $K$ and $\mathrm{FIN}$ independently of $\varphi$. A tt decoder is total on every Boolean prefix. A wtt decoder has a computable use and need only converge on the true prefix. The jump interface uses the halting predicate directly because the upstream jump function returns 0 for a positive answer.
 

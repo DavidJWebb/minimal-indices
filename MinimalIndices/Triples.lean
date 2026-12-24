@@ -3,10 +3,10 @@ public import MinimalIndices.Background
 
 /-! # Intervals and the history of triples
 
-For interval n the observations H n 0, H n 1, … start at its initialization.
-They can be taken at the ends of stages n, n + 1, … . The construction may
-make several choices in one stage. Only the graph construction needs the
-intermediate choices. -/
+The history H n 0, H n 1, … can repeat its initial triple until interval n
+becomes active. The decoder needs only the final value to appear and the
+left endpoint to identify the triple uniquely. The graph construction also
+records intermediate choices made in the same stage. -/
 
 @[expose] public section
 namespace MinimalIndices

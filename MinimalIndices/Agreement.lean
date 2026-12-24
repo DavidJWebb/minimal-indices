@@ -175,7 +175,7 @@ private theorem rowLE_pr {α : Type} [Primcodable α]
     (Primrec.not.comp (Primrec.beq.comp (.comp .fst .snd) (hi.comp .fst)))
     (hmem.comp (hh.comp .fst) ((hj.comp .fst).pair (.comp .snd .snd))))
 
-private theorem compareRows : Primrec fun p : ℕ × Snapshot × Snapshot =>
+theorem compareRows : Primrec fun p : ℕ × Snapshot × Snapshot =>
     (List.range p.1).any fun j =>
       rowLE p.2.1 p.1 p.2.2 j && rowLE p.2.1 j p.2.2 p.1 := by
   apply Primrec.list_any (Primrec.list_range.comp .fst)
