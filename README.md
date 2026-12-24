@@ -9,7 +9,7 @@ An AI-generated Lean 4 formalization of *On Meyer’s Minimal Indices Question*.
 In a numbering $\varphi$ of the partial computable functions, an index $e$ is **minimal** if no earlier program computes the same partial function. Equality here means having the same domain and agreeing on every input in it.
 
 $$
-\mathrm{MIN}_\varphi=\{e\mid \forall j<e,\ \varphi_j\ne\varphi_e\}.
+e \in \mathrm{MIN}_{\varphi} \quad\Longleftrightarrow\quad \varphi_j \ne \varphi_e \text{ for every } j < e.
 $$
 
 A numbering $\varphi$ is **acceptable** if the map $(e,x)\mapsto\varphi_e(x)$ is partial computable and every computable numbering $\psi$ admits a computable translation $t$ with $\varphi_{t(e)}=\psi_e$ for all $e$.
@@ -81,7 +81,7 @@ Both results depend only on `propext`, `Classical.choice` and `Quot.sound`. The 
 
 ## Proof outline
 
-Fix an acceptable reference numbering $\theta$ and write $W_e=\operatorname{dom}\theta_e$, $K=\{e\mid\theta_e(e)\downarrow\}$ and $\mathrm{FIN}=\{e\mid W_e\text{ is finite}\}$. These sets stay fixed as $\varphi$ varies.
+Fix an acceptable reference numbering $\theta$ and let $W_e$ be the domain of $\theta_e$. Then $e\in K$ if and only if $\theta_e(e)$ halts, and $e\in\mathrm{FIN}$ if and only if $W_e$ is finite. These sets stay fixed as $\varphi$ varies.
 
 [Schaefer’s criterion](https://doi.org/10.1007/s001530050112), formalized as [`schaefer`](MinimalIndices/Background.lean), explains the strategy. For the minimal indices $M$ of a computable numbering,
 
