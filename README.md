@@ -127,7 +127,7 @@ The construction prevents the first reduction on the right while ensuring the se
 
 ### Why the same construction gives immunity and sparsity
 
-The set $R$ of requirements that act is c.e. and 1-complete. By [Corollary 4.6 of *A Tour of $\Pi^0_1$-Immunity*](https://github.com/DavidJWebb/Pi01-Tour/blob/b25e54a59b03e65a7d59a9cc6bd6de30d9dbb6e1/Pi01Tour/Representatives.lean#L139), some c.e. set $A$ has a $\Pi^0_1$-immune set of prefixes $S(A)$. Since $A\leq_1 R$, [Corollary 4.9](https://github.com/DavidJWebb/Pi01-Tour/blob/b25e54a59b03e65a7d59a9cc6bd6de30d9dbb6e1/Pi01Tour/WeakTruthTable.lean#L69) gives the same property for $S(R)$.
+The set $R$ of requirements that act is c.e. and 1-complete. By [Corollary 4.6 of *A Tour of Π⁰₁-Immunity*](https://github.com/DavidJWebb/Pi01-Tour/blob/b25e54a59b03e65a7d59a9cc6bd6de30d9dbb6e1/Pi01Tour/Representatives.lean#L139), some c.e. set $A$ has a $\Pi^0_1$-immune set of prefixes $S(A)$. Since $A\leq_1 R$, [Corollary 4.9](https://github.com/DavidJWebb/Pi01-Tour/blob/b25e54a59b03e65a7d59a9cc6bd6de30d9dbb6e1/Pi01Tour/WeakTruthTable.lean#L69) gives the same property for $S(R)$.
 
 Suppose the complement of $W_e$ is contained in $M$. For each $n$, wait for a stage $s(n)\geq n$ by whose end every point in $I_n$ to the left of the current triple has entered $W_e$. This search succeeds because the triple stabilizes and its final left endpoint is the first member of $M$ in $I_n$.
 
