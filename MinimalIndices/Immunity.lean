@@ -1,20 +1,14 @@
-module
-public import MinimalIndices.Main
-public import Mathlib.Data.Set.Finite.Lattice
+import MinimalIndices.Main
+import MinimalIndices.Dekker
 
 /-! # Immunity of the constructed set of minimal indices
 
-The set R of requirements that act is 1-complete. We use this directly to
-produce late actions. Once every point below the current triple in an
-interval has entered Wₑ, a later action on that interval forces all its
-final minimal indices into Wₑ. -/
+The set R of requirements that act is 1-complete, so the Tour gives
+Π⁰₁-immunity of S(R). For each interval we guess a prefix of R when the
+points to the left of its triple have entered Wₑ. Any interval meeting
+the proposed co-c.e. subset of MIN must give a correct guess. -/
 
-@[expose] public section
 namespace MinimalIndices
-
-/-- An infinite set with no infinite co-c.e. subset. -/
-def Pi01Immune (A : Set ℕ) : Prop :=
-  A.Infinite ∧ ∀ B : Set ℕ, CE Bᶜ → B ⊆ A → B.Finite
 
 /-- A primitive recursive sequence with n ≤ f n has decidable tail
 ranges, so an immune set has to omit arbitrarily late terms. -/
@@ -68,73 +62,69 @@ theorem R_complete {A : Set ℕ} (hA : CE A) :
     rw [he] at hw
     exact hw
 
-/-- Simultaneous self-reference. Reduce the test on the two indices
-returned by θ_c(⟨c,k⟩) to R, then let c be a program that returns the
-reducing function at ⟨c,k⟩ and ⟨c,k+1⟩. -/
-private theorem sequence_for {P : ℕ → ℕ → Prop}
-    (hp : REPred fun q : ℕ × ℕ => P q.1 q.2) :
-    ∃ u : ℕ → ℕ, Function.Injective u ∧ ∀ k, u k ∈ R ↔ P (u k) (u (k+1)) := by
-  let test := fun p : ℕ =>
-    (θ p.unpair.1 p).bind fun z => Part.assert (P z.unpair.1 z.unpair.2) fun _ => Part.some ()
-  have htest : Partrec test := by
-    have hθ := acceptable_θ.1.comp (Computable.fst.comp Computable.unpair) Computable.id
-    exact hθ.bind (Partrec.comp hp (Computable.unpair.comp Computable.snd)).to₂
-  obtain ⟨f, hf, hi, he⟩ := R_complete (A := {p | (test p).Dom}) htest.dom_re
-  let next := fun p : ℕ => Nat.pair p.unpair.1 (p.unpair.2 + 1)
-  have hn : Primrec next := Primrec₂.natPair.comp (Primrec.fst.comp Primrec.unpair)
-    (Primrec.succ.comp (Primrec.snd.comp Primrec.unpair))
-  let g := fun p => Nat.pair (f p) (f (next p))
-  have hg : Computable g := Primrec₂.natPair.to_comp.comp hf (hf.comp hn.to_comp)
-  obtain ⟨c, hc⟩ := exists_code.mp (Partrec.nat_iff.mp hg.partrec)
-  let a := Encodable.encode c
-  have ha (x : ℕ) : θ a x = Part.some (g x) := by
-    simp [θ, code, a, hc]
-  refine ⟨fun k => f (Nat.pair a k), fun _ _ h => (Nat.pair_eq_pair.mp (hi h)).2, ?_⟩
-  intro k
-  refine (he (Nat.pair a k)).symm.trans ?_
-  change (test (Nat.pair a k)).Dom ↔ _
-  simp [test, ha, g, next, Part.assert]
+open Papers.arxiv_2609_13297 TauCeti.ArithmeticalHierarchy
+open scoped Computability
 
+/-- The application of Corollaries 4.6 and 4.9 to this particular R. -/
+theorem R_prefix_immune : Pi01Tour.Pi01Immune (prefixSet R) :=
+  immune_prefixSet_of_complete fun _ h => R_complete h
 
-/-- No effective observation that eventually succeeds on every finite
-prefix can see all its eventual actions on infinitely many prefixes.
-For each k, u k waits for a successful observation through u (k+1)
-which has not yet seen u k act. These pairs cover a tail even though
-the sequence need not be increasing. -/
+/-- Membership of i in R[t] includes all actions through the end of stage t. -/
+def ActedBy (i t : ℕ) : Prop := ∃ u < t+1, acts i u
+
+theorem ActedBy.mono {i t v : ℕ} (h : ActedBy i t) (ht : t ≤ v) : ActedBy i v := by
+  obtain ⟨u, hu, ha⟩ := h
+  exact ⟨u, by omega, ha⟩
+
+theorem R_approximation : ∃ a : Pi01Tour.Approx R,
+    ∀ t i, a.bits t i = true ↔ ActedBy i t := by
+  classical
+  have hact : PrimrecRel (fun u i : ℕ => acts i u = true) :=
+    Primrec.eq.comp (acts_pr.comp .snd .fst) (.const true)
+  have hp : PrimrecPred fun p : ℕ × ℕ => ActedBy p.1 p.2 :=
+    hact.exists_lt.comp (Primrec.succ.comp .snd) .fst
+  have hσ : IsSigma ∅ 0 (fun p : ℕ × ℕ => ActedBy p.1 p.2) :=
+    isSigma_zero_iff.mpr ⟨_, hp.decide.to_comp.computableIn, fun _ => decide_eq_true_iff⟩
+  have hlim (i : ℕ) : i ∈ R ↔ ∃ t, ActedBy i t := by
+    constructor
+    · rintro ⟨u, hu⟩
+      exact ⟨u, u, Nat.lt_succ_self u, hu⟩
+    · rintro ⟨_, u, _, hu⟩
+      exact ⟨u, hu⟩
+  obtain ⟨a, _, ha⟩ := Pi01Tour.enumeration_of_stages hσ
+    (fun _ _ _ h hact' => ActedBy.mono hact' h) hlim
+  exact ⟨a, ha⟩
+
+/-- The lengths n for which R[s(n)] agrees with R below n form a
+finite set. The co-c.e. set used here is the Tour's Approx.persistent. -/
+theorem finite_correct_guesses {s : ℕ → ℕ} (hs : Computable s) :
+    {n | ∀ i < n, i ∈ R → ActedBy i (s n)}.Finite := by
+  obtain ⟨a, ha⟩ := R_approximation
+  refine (finite_correct_lengths a R_prefix_immune hs).subset ?_
+  intro n hn t ht i hi
+  rw [Bool.eq_iff_iff, ha, Set.memBool_eq_true_iff]
+  constructor
+  · rintro ⟨u, _, hu⟩
+    exact ⟨u, hu⟩
+  exact fun h => (hn i hi h).mono ht
+
+/-- The late action lemma is also a consequence of the prefix argument. -/
 theorem late_action {Q : ℕ → ℕ → Prop} (hq : PrimrecRel Q)
     (hex : ∀ j, ∃ t, j ≤ t ∧ Q j t) :
     ∃ N, ∀ n ≥ N, ∃ i j t s, i ≤ n ∧ n ≤ j ∧ j ≤ t ∧ Q j t ∧ t ≤ s ∧ acts i s := by
-  let P := fun i j : ℕ => ∃ t, j ≤ t ∧ Q j t ∧ ∀ r < t, ¬ acts i r
-  have hp : REPred fun q : ℕ × ℕ => P q.1 q.2 := by
-    have hnot : PrimrecRel (fun r i : ℕ => ¬ acts i r) :=
-      PrimrecPred.not (Primrec.eq.comp (acts_pr.comp .snd .fst) (.const true))
-    have ht : PrimrecPred fun p : (ℕ × ℕ) × ℕ =>
-        p.1.2 ≤ p.2 ∧ Q p.1.2 p.2 ∧ ∀ r < p.2, ¬ acts p.1.1 r :=
-      (Primrec.nat_le.comp (.comp .snd .fst) .snd).and
-        ((hq.comp (.comp .snd .fst) .snd).and
-          (hnot.forall_lt.comp .snd (.comp .fst .fst)))
-    obtain ⟨d, hd⟩ := ht.computablePred
-    refine (Partrec.rfind hd.partrec.to₂).dom_re.of_eq fun q => ?_
-    refine Nat.rfind_dom.trans ?_
-    simp [P]
-  obtain ⟨u, hu, he⟩ := sequence_for hp
-  refine ⟨u 0, fun n hn => ?_⟩
-  have cross : ∃ k, u k ≤ n ∧ n < u (k+1) := by
-    by_contra h
-    have small (k : ℕ) : u k ≤ n := by
-      induction k with
-      | zero => exact hn
-      | succ k ih => exact le_of_not_gt fun hl => h ⟨k, ih, hl⟩
-    apply Set.infinite_range_of_injective hu
-    exact (Set.finite_le_nat n).subset (by rintro _ ⟨k, rfl⟩; exact small k)
-  obtain ⟨k, hk, hnext⟩ := cross
-  have hr : u k ∈ R := by
-    by_contra h
-    obtain ⟨t, ht, hq'⟩ := hex (u (k+1))
-    exact h ((he k).mpr ⟨t, ht, hq', fun r _ ha => h ⟨r, ha⟩⟩)
-  obtain ⟨t, ht, hq', hwait⟩ := (he k).mp hr
-  obtain ⟨s, hs⟩ := hr
-  exact ⟨_, _, t, s, hk, hnext.le, ht, hq', le_of_not_gt fun h => hwait s h hs, hs⟩
+  classical
+  let P := fun j t => j ≤ t ∧ Q j t
+  have hp : PrimrecRel P := PrimrecPred.and Primrec.nat_le hq
+  let s := fun n => Nat.find (show ∃ t, P n t from hex n)
+  have hs : Computable s := Computable.find (P := P) hp.computablePred hex
+  obtain ⟨b, hb⟩ := (finite_correct_guesses hs).bddAbove
+  refine ⟨b+1, fun n hn => ?_⟩
+  have ht : P n (s n) := Nat.find_spec (hex n)
+  by_contra h
+  apply Nat.not_succ_le_self b
+  refine hn.trans (hb (show ∀ i < n, i ∈ R → ActedBy i (s n) from ?_))
+  rintro i hi ⟨u, hu⟩
+  exact ⟨u, lt_of_not_ge fun hl => h ⟨i, n, s n, u, hi.le, le_rfl, ht.1, ht.2, by omega, hu⟩, hu⟩
 
 end Action
 
@@ -145,13 +135,13 @@ open Schedule
 /-- Everything in Iₙ strictly to the left of the current triple has
 already been excluded from the proposed co-c.e. subset. -/
 private def Cleared (e n t : ℕ) : Prop :=
-  ∀ x ∈ pool n, (history n t).1 ≤ x ∨ x ∈ Ws e t
+  ∀ x ∈ pool n, (history n (finish t)).1 ≤ x ∨ x ∈ Ws e t
 
 private theorem cleared_pr (e : ℕ) : PrimrecRel (Cleared e) := by
   have ht : PrimrecRel (fun (x : ℕ) (p : ℕ × ℕ) =>
-      (history p.1 p.2).1 ≤ x ∨ x ∈ Ws e p.2) :=
+      (history p.1 (finish p.2)).1 ≤ x ∨ x ∈ Ws e p.2) :=
     (Primrec.nat_le.comp (Primrec.fst.comp (history_pr.comp (.comp .fst .snd)
-      (.comp .snd .snd))) .fst).or
+      (finish_pr.comp (.comp .snd .snd)))) .fst).or
       (Enumeration.mem_pr.comp .fst (Ws_primrec.comp (.const e) (.comp .snd .snd)))
   exact ht.forall_mem_list.comp (pool_pr.comp .fst) .id
 
@@ -168,7 +158,7 @@ private theorem eventually_cleared {e : ℕ} (h : (W e)ᶜ ⊆ MIN φ) (n : ℕ)
     exact hfirst x (mem_pool.mp (List.mem_toFinset.mp hx)).1 hlt (h hn)
   obtain ⟨u, hu⟩ := common_stage (s := Ws e) (fun _ _ => Ws_mono e) (mem_W_iff e) F hF
   refine ⟨max s u, fun t hst x hx => ?_⟩
-  rw [hs t (by omega)]
+  rw [hs (finish t) (by have := le_finish t; omega)]
   exact or_iff_not_imp_left.mpr fun hlt => Ws_mono e (by omega : u ≤ t) x
     (hu x (Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hx, lt_of_not_ge hlt⟩))
 
@@ -176,8 +166,8 @@ private theorem eventually_cleared {e : ℕ} (h : (W e)ᶜ ⊆ MIN φ) (n : ℕ)
 if there are further injuries, no point at or above the old left endpoint
 can ever be minimal in that interval. -/
 private theorem after_action {i n s t x : ℕ} (hi : i ≤ n) (hn : n ≤ s)
-    (ht : t ≤ s) (ha : Action.acts i s) (hx : x ∈ pool n) (hm : x ∈ MIN φ) :
-    x < (history n t).1 := by
+    (ht : t < s) (ha : Action.acts i s) (hx : x ∈ pool n) (hm : x ∈ MIN φ) :
+    x < (history n (finish t)).1 := by
   obtain ⟨T, hT⟩ := leftward.stabilizes
   obtain ⟨r, hr⟩ := hT n
   have hlast : x < (T n).2.2 := by
@@ -190,8 +180,12 @@ private theorem after_action {i n s t x : ℕ} (hi : i ≤ n) (hn : n ≤ s)
     have hm' := (top_spec (sub_pool (v+1) n) (enough (v+1) n)).2.2.2.1
     exact (top_spec (sub_pool v n) (enough v n)).2.2.2.2 _
       ((action_sub ha hi hn).subset hm')
-  have hle : t ≤ v := ht.trans ((Nat.le_succ s).trans (Nat.right_le_pair ..))
-  have hbefore : (history n v).1 ≤ (history n t).1 := by
+  have hle : finish t ≤ v := by
+    rw [finish_eq]
+    simp only [v, time, Nat.pair, ite_eq_left (show i < s+1 by omega)]
+    have hsq := Nat.mul_le_mul (show t+2 ≤ s+1 by omega) (show t+2 ≤ s+1 by omega)
+    omega
+  have hbefore : (history n v).1 ≤ (history n (finish t)).1 := by
     rcases leftward.later n hle with he | hlt
     · rw [he]
     obtain ⟨_, hab, hbc, _⟩ := valid n v
@@ -205,31 +199,44 @@ private theorem after_action {i n s t x : ℕ} (hi : i ≤ n) (hn : n ≤ s)
   obtain ⟨_, hab, hbc, _⟩ := valid n (v+1)
   omega
 
-/-- Beyond a single interval, a late action forces every remaining
-minimal index into Wₑ. -/
+/-- Find s(n) at the end of a stage ≥ n. The search is separate for
+each n, with no test on the earlier intervals. -/
+private theorem clearing_stages {e : ℕ} (h : (W e)ᶜ ⊆ MIN φ) :
+    ∃ s : ℕ → ℕ, Computable s ∧ ∀ n, n ≤ s n ∧ Cleared e n (s n) := by
+  classical
+  let P := fun n t => n ≤ t ∧ Cleared e n t
+  have hp : PrimrecRel P := PrimrecPred.and Primrec.nat_le (cleared_pr e)
+  have hex (n : ℕ) : ∃ t, P n t := by
+    obtain ⟨r, hr⟩ := eventually_cleared h n
+    exact ⟨max n r, le_max_left _ _, hr _ (le_max_right _ _)⟩
+  exact ⟨_, Computable.find (P := P) hp.computablePred hex, fun n => Nat.find_spec (hex n)⟩
+
+/-- If a point of the complement survives in Iₙ, the guess R[t] at
+length n is correct. A later change would place the whole final block
+inside the part of Iₙ already covered by Wₑ. -/
+private theorem correct_of_hit {e n t x : ℕ} (h : (W e)ᶜ ⊆ MIN φ)
+    (ht : n ≤ t) (hc : Cleared e n t) (hx : x ∈ pool n) (hw : x ∉ W e) :
+    ∀ i < n, i ∈ Action.R → Action.ActedBy i t := by
+  rintro i hi ⟨u, ha⟩
+  refine ⟨u, ?_, ha⟩
+  apply lt_of_not_ge
+  intro hu
+  have hlt := after_action hi.le (by omega : n ≤ u) (by omega : t < u) ha hx (h hw)
+  exact hw ((mem_W_iff _ _).mpr ⟨t, (hc x hx).resolve_left (not_le.mpr hlt)⟩)
+
+/-- Only finitely many lengths give correct guesses, hence only
+finitely many intervals meet the complement of Wₑ. -/
 theorem finite_complement_of_subset {e : ℕ} (h : (W e)ᶜ ⊆ MIN φ) :
     ((W e)ᶜ).Finite := by
-  let Q := fun j t : ℕ => ∀ n < j+1, Cleared e n t
-  have hq : PrimrecRel Q :=
-    (cleared_pr e).forall_lt.comp (Primrec.succ.comp .fst) .snd
-  have hex (j : ℕ) : ∃ t, j ≤ t ∧ Q j t := by
-    choose r hr using eventually_cleared h
-    refine ⟨max j ((Finset.range (j+1)).sup r), le_max_left _ _, fun n hn => hr n _ ?_⟩
-    exact (Finset.le_sup (Finset.mem_range.mpr hn)).trans (le_max_right _ _)
-  obtain ⟨N, hN⟩ := Action.late_action hq hex
-  refine (Set.finite_le_nat (endpoint N)).subset fun x hx => ?_
-  show x ≤ endpoint N
-  apply le_of_not_gt
-  intro hlarge
-  obtain ⟨n, hn⟩ := locate ((low N).trans hlarge.le)
-  have hNn : N ≤ n := by
-    apply le_of_not_gt
-    intro hlt
-    exact (not_lt_of_ge (endpoint_strict.monotone hlt)) (hlarge.trans (mem_pool.mp hn).2)
-  obtain ⟨i, j, t, s, hi, hj, hjt, hclear, hts, ha⟩ := hN n hNn
-  have hlt := after_action hi (hj.trans (hjt.trans hts)) hts ha hn (h hx)
-  have he := (hclear n (by omega) x hn).resolve_left (not_le.mpr hlt)
-  exact hx ((mem_W_iff e x).mpr ⟨t, he⟩)
+  obtain ⟨s, hs, hc⟩ := clearing_stages h
+  obtain ⟨b, hb⟩ := (Action.finite_correct_guesses hs).bddAbove
+  refine (Set.finite_le_nat (endpoint (b+1))).subset fun x hx => ?_
+  show x ≤ endpoint (b+1)
+  by_cases hl : 2 ≤ x
+  · obtain ⟨n, hn⟩ := locate hl
+    have hnb : n ≤ b := hb (correct_of_hit h (hc n).1 (hc n).2 hn hx)
+    exact (mem_pool.mp hn).2.le.trans (endpoint_strict.monotone (Nat.succ_le_succ hnb))
+  exact (le_of_not_ge hl).trans (low _)
 
 /-- The minimal indices of the numbering in Theorem 3.1 are Π⁰₁-immune. -/
 theorem φ_MIN_pi01Immune : Pi01Immune (MIN φ) := by
@@ -245,6 +252,10 @@ theorem φ_MIN_pi01Immune : Pi01Immune (MIN φ) := by
     have hcomp : (W e)ᶜ = B := by rw [he, compl_compl]
     rw [← hcomp] at h ⊢
     exact finite_complement_of_subset h
+
+/-- The same conclusion in the Tour's notation. -/
+theorem φ_MIN_tour : Pi01Tour.Pi01Immune (MIN φ) :=
+  pi01Immune_iff_tour.mp φ_MIN_pi01Immune
 
 end Construction
 end MinimalIndices

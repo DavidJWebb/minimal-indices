@@ -58,14 +58,15 @@ It follows that $\varphi$ **cannot be a Kolmogorov numbering**. In such a number
 | Result | Lean declaration in the `MinimalIndices` namespace |
 | --- | --- |
 | The requirements that act form a c.e. 1-complete set | [`Action.ce_R` and `Action.R_complete`](MinimalIndices/Immunity.lean) |
-| Immunity of the minimal indices | [`Construction.φ_MIN_pi01Immune`](MinimalIndices/Immunity.lean) |
+| Immunity of the prefix set $S(R)$ | [`Action.R_prefix_immune`](MinimalIndices/Immunity.lean) |
+| Immunity of the minimal indices in both projects’ definitions | [`Construction.φ_MIN_pi01Immune` and `Construction.φ_MIN_tour`](MinimalIndices/Immunity.lean) |
 | Exponential gaps and zero lower density | [`Construction.φ_MIN_gaps` and `Construction.φ_MIN_lowerDensity`](MinimalIndices/Density.lean) |
 | Positive lower density for Kolmogorov numberings | [`Kolmogorov.positive_lowerDensity`](MinimalIndices/Density.lean) |
 | The constructed numbering is not Kolmogorov | [`Construction.φ_not_kolmogorov`](MinimalIndices/Density.lean) |
 
 ## Build and import
 
-Install [Elan](https://github.com/leanprover/elan) and Git. The [toolchain](lean-toolchain) pins Lean 4.37.0. To build from a fresh checkout, run
+Install [Elan](https://github.com/leanprover/elan) and Git. The [toolchain](lean-toolchain) pins Lean 4.36.0. To build from a fresh checkout, run
 
 ```sh
 git clone https://github.com/DavidJWebb/minimal-indices.git
@@ -74,7 +75,9 @@ lake exe cache get
 lake build
 ```
 
-The first Lake command fetches the Mathlib cache. The second builds the project. To inspect the statements and their axioms, put the following in `Check.lean` at the project root and run `lake env lean Check.lean`.
+The first Lake command fetches the Mathlib cache. The second builds the project, including the imported parts of the Tour. The first checkout of the Tour’s dependencies is large. To build just the original theorems, use `lake build MinimalIndices.Main`.
+
+To inspect the statements and their axioms, put the following in `Check.lean` at the project root and run `lake env lean Check.lean`.
 
 ```lean
 import MinimalIndices
@@ -88,6 +91,7 @@ open MinimalIndices
 #check corollary_3_9
 #check exists_two_tt_degrees
 #check Construction.φ_MIN_pi01Immune
+#check Construction.φ_MIN_tour
 #check Construction.φ_MIN_lowerDensity
 #check Construction.φ_not_kolmogorov
 
@@ -100,7 +104,7 @@ open MinimalIndices
 
 All five results inspected with `#print axioms` depend only on `propext`, `Classical.choice` and `Quot.sound`. The definition of `Construction.φ` uses choice to name the numbering determined by the enumerated graph. The proof of `Construction.φ_acceptable` includes its uniform partial computability.
 
-[MinimalIndices.lean](MinimalIndices.lean) publicly imports `MinimalIndices.Density`, which imports `MinimalIndices.Immunity` and, through it, `MinimalIndices.Main`. Use `import MinimalIndices.Main` for the original results alone. For a smaller import, use `import MinimalIndices.Background` for the background theorems, `import MinimalIndices.Reductions` for tt and wtt reducibility, or `import MinimalIndices.Numbering` for the basic computability definitions.
+[MinimalIndices.lean](MinimalIndices.lean) imports `MinimalIndices.Density`, which imports `MinimalIndices.LowerDensity` and `MinimalIndices.Immunity`. The latter imports the original `MinimalIndices.Main` and the interface to the Tour in `MinimalIndices.Dekker`. Like the Tour, the full project uses ordinary `import` syntax. Files that begin with `module` can still import `MinimalIndices.Main` for the original results. For a smaller import, use `import MinimalIndices.Background` for the background theorems, `import MinimalIndices.Reductions` for tt and wtt reducibility, or `import MinimalIndices.Numbering` for the basic computability definitions.
 
 ## Proof outline
 
@@ -123,9 +127,11 @@ The construction prevents the first reduction on the right while ensuring the se
 
 ### Why the same construction gives immunity and sparsity
 
-Suppose the complement of $W_e$ is contained in $M$. In each interval $I_n$, wait until every point to the left of the current triple has entered $W_e$. This observation eventually succeeds because the triple stabilizes and its first point is the least member of $M$ in that interval.
+The set $R$ of requirements that act is c.e. and 1-complete. By [Corollary 4.6 of *A Tour of $\Pi^0_1$-Immunity*](https://github.com/DavidJWebb/Pi01-Tour/blob/b25e54a59b03e65a7d59a9cc6bd6de30d9dbb6e1/Pi01Tour/Representatives.lean#L139), some c.e. set $A$ has a $\Pi^0_1$-immune set of prefixes $S(A)$. Since $A\leq_1 R$, [Corollary 4.9](https://github.com/DavidJWebb/Pi01-Tour/blob/b25e54a59b03e65a7d59a9cc6bd6de30d9dbb6e1/Pi01Tour/WeakTruthTable.lean#L69) gives the same property for $S(R)$.
 
-The Lean proof uses 1-completeness of the set of acting requirements directly. The [late action lemma](MinimalIndices/Immunity.lean) shows that in every sufficiently late interval a requirement moves the triple left after the observation succeeds. All final minimal indices in that interval must then belong to $W_e$. This leaves only finitely many possible exceptions.
+Suppose the complement of $W_e$ is contained in $M$. For each $n$, wait for a stage $s(n)\geq n$ by whose end every point in $I_n$ to the left of the current triple has entered $W_e$. This search succeeds because the triple stabilizes and its final left endpoint is the first member of $M$ in $I_n$.
+
+Guess the first $n$ bits of $R$ using the requirements that have acted by the end of stage $s(n)$. If the guess is wrong, some requirement of index below $n$ acts later. Its action moves the triple entirely into the part of $I_n$ already covered by $W_e$. Thus every interval meeting the complement of $W_e$ gives a correct guess. The [correct guesses](https://github.com/DavidJWebb/Pi01-Tour/blob/b25e54a59b03e65a7d59a9cc6bd6de30d9dbb6e1/Pi01Tour/Robinson.lean#L102) form a co-c.e. subset of $S(R)$, so only finitely many intervals can meet that complement.
 
 The sequence $2^{p_n}$ has computable tail ranges. Immunity forces $M$ to miss arbitrarily late terms. Since $p_{n+1}>2^{2^{p_n}}$ and $M$ forms a single block in $I_n$, either $[p_n,2^{p_n})$ or $[2^{p_n},2^{2^{p_n}})$ must then be empty of minimal indices. At the right endpoint of such a gap the proportion of minimal indices is at most $m/2^m$, where $m$ is the left endpoint.
 
@@ -133,7 +139,7 @@ The sequence $2^{p_n}$ has computable tail ranges. Immunity forces $M$ to miss a
 
 For the main argument, start with [Main.lean](MinimalIndices/Main.lean). The key intermediate results are [`Schedule.schedule`](MinimalIndices/Injury.lean), [`Construction.realization`](MinimalIndices/Columns.lean) and [`wtt_of_oddCoding`](MinimalIndices/Recovery.lean).
 
-The tables list the modules in dependency order. The middle column gives the direct public imports within this project, omitting the `MinimalIndices.` prefix.
+The tables list the modules in dependency order. The middle column gives the direct imports within this project, omitting the `MinimalIndices.` prefix.
 
 ### Background and finite combinatorics
 
@@ -172,8 +178,10 @@ The tables list the modules in dependency order. The middle column gives the dir
 | [Limit.lean](MinimalIndices/Limit.lean) | `Graph` | Identify the limit of each row and prove single-valuedness and acceptability. |
 | [Columns.lean](MinimalIndices/Columns.lean) | `Limit` | Prove the last-triple lemma, the shape of the minimal indices and the coding law in odd intervals. |
 | [Main.lean](MinimalIndices/Main.lean) | `Columns` | Name the witness and derive Theorem 3.1, Corollary 3.9 and the existence of two tt-degrees. |
-| [Immunity.lean](MinimalIndices/Immunity.lean) | `Main` | Prove 1-completeness of the requirements that act, the late action lemma and $\Pi^0_1$-immunity. |
-| [Density.lean](MinimalIndices/Density.lean) | `Immunity` | Prove the gap and lower-density theorems, then exclude Kolmogorov numberings. |
+| [Dekker.lean](MinimalIndices/Dekker.lean) | `Reductions` | Relate the two definitions of immunity and the two representations of prefixes. Apply the Tour’s Corollaries 4.6 and 4.9. |
+| [Immunity.lean](MinimalIndices/Immunity.lean) | `Main`, `Dekker` | Prove 1-completeness of $R$ and use the correct guesses about $R$ to prove $\Pi^0_1$-immunity of $M$. |
+| [LowerDensity.lean](MinimalIndices/LowerDensity.lean) | None | Define lower density and prove that arbitrarily late exponential gaps force zero lower density. |
+| [Density.lean](MinimalIndices/Density.lean) | `Immunity`, `LowerDensity` | Prove the gap and lower-density theorems, then exclude Kolmogorov numberings. |
 
 ### How Lean handles stages
 
@@ -183,10 +191,11 @@ Stage $s$ considers graph entries $(x,y,v)$ of code at most $s$. To compute $V_{
 
 ## Dependencies and credits
 
-The [Lake configuration](lakefile.toml) declares two direct dependencies. The [manifest](lake-manifest.json) records the exact revisions of these packages and their transitive dependencies.
+The [Lake configuration](lakefile.toml) declares three direct dependencies. The [manifest](lake-manifest.json) records the exact revisions of these packages and their transitive dependencies. This branch uses Lean and Mathlib 4.36.0 to match the Tour. The separate `palomar` branch retains the original Lean 4.37.0 environment.
 
-- [**Mathlib 4.37.0**](https://github.com/leanprover-community/mathlib4/tree/v4.37.0/Mathlib/Computability) supplies partial recursive functions, program codes, bounded evaluation, and one-one and many-one reducibility. It also supplies the combinatorics for the Ramsey argument, the limit inferior and the estimate that $m/2^m$ tends to zero. The reference numbering $\theta$ uses `Nat.Partrec.Code.eval`. A c.e. set `A` is represented by `CE A`, an abbreviation for `REPred (· ∈ A)`.
+- [**Mathlib 4.36.0**](https://github.com/leanprover-community/mathlib4/tree/v4.36.0/Mathlib/Computability) supplies partial recursive functions, program codes, bounded evaluation, and one-one and many-one reducibility. It also supplies the combinatorics for the Ramsey argument, the limit inferior and the estimate that $m/2^m$ tends to zero. The reference numbering $\theta$ uses `Nat.Partrec.Code.eval`. A c.e. set `A` is represented by `CE A`, an abbreviation for `REPred (· ∈ A)`.
 - [**lattice-initial-segments**](https://github.com/bjoernkjoshanssen/lattice-initial-segments/tree/5c0ad2b26b9aeea24294c306ea1deca6c29ffc05) by Bjørn Kjos-Hanssen is pinned to `5c0ad2b`. `Lists` imports `LatticeInitialSegments.Projection` for computable list operations. `Jump` imports `LatticeInitialSegments.TotalityDegree` for the oracle machinery, the relative Post theorem and completeness of non-totality.
+- [**Pi01-Tour**](https://github.com/DavidJWebb/Pi01-Tour/tree/b25e54a59b03e65a7d59a9cc6bd6de30d9dbb6e1) by David J. Webb is pinned to `b25e54a`. The import `Pi01Tour.Representatives` supplies the results on Dekker sets. [Dekker.lean](MinimalIndices/Dekker.lean) proves `pi01Immune_iff_tour` and `bits_eq_oraclePrefix`, so results about co-c.e. subsets and finite bit strings can be used in either project’s notation.
 
 [Reductions.lean](MinimalIndices/Reductions.lean) defines `≤ᵗᵗ` and `≤ʷᵗᵗ` on `Set ℕ` using finite Boolean prefixes. At the interface with `LatticeInitialSegments`, `χ A` converts a set to its characteristic sequence. Since `LIS.Post.jump` returns 0 for a positive answer, `jump` uses the predicate `LIS.Post.Halt` directly. The theorems `tt_iff_total_functional` and `wtt_iff_bounded_machine` relate the prefix decoders to oracle computations.
 
@@ -196,11 +205,11 @@ The [Lake configuration](lakefile.toml) declares two direct dependencies. The [m
 | File | Imported modules |
 | --- | --- |
 | [Coloring.lean](MinimalIndices/Coloring.lean) | `Mathlib.Data.Finset.Dedup` |
-| [Density.lean](MinimalIndices/Density.lean) | `Mathlib.Analysis.SpecificLimits.Normed`<br>`Mathlib.Topology.Algebra.Order.LiminfLimsup` |
+| [Dekker.lean](MinimalIndices/Dekker.lean) | `Pi01Tour.Representatives` |
 | [Enumeration.lean](MinimalIndices/Enumeration.lean) | `Mathlib.Computability.Halting` |
-| [Immunity.lean](MinimalIndices/Immunity.lean) | `Mathlib.Data.Set.Finite.Lattice` |
 | [Jump.lean](MinimalIndices/Jump.lean) | `Mathlib.Data.Set.BoolIndicator`<br>`LatticeInitialSegments.TotalityDegree` |
 | [Lists.lean](MinimalIndices/Lists.lean) | `LatticeInitialSegments.Projection` |
+| [LowerDensity.lean](MinimalIndices/LowerDensity.lean) | `Mathlib.Analysis.SpecificLimits.Normed`<br>`Mathlib.Topology.Algebra.Order.LiminfLimsup` |
 | [Numbering.lean](MinimalIndices/Numbering.lean) | `Mathlib.Computability.Reduce`<br>`Mathlib.Data.Finset.Card`<br>`Mathlib.Data.Finset.Dedup`<br>`Mathlib.Data.Set.Finite.Basic` |
 | [Ramsey.lean](MinimalIndices/Ramsey.lean) | `Mathlib.Combinatorics.Pigeonhole`<br>`Mathlib.Data.Finset.Max`<br>`Mathlib.Data.Fintype.BigOperators` |
 
