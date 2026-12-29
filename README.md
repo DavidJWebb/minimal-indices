@@ -48,7 +48,7 @@ Thus $M$ and $K$ are tt-incomparable, yet together they compute $K'$ by a truth 
 
 ## Further properties
 
-**The arXiv version of the paper does not include the following two theorems or their corollary.** They concern the same `Construction.φ` as Theorem 3.1.
+**The arXiv version of the paper does not include the following two theorems, nor their corollary.** They concern the same `Construction.φ` as Theorem 3.1, and were discovered in the course of preparing the manuscript for submission.
 
 - **Immunity.** $M$ is $\Pi^0_1$-immune. It is infinite, and every co-c.e. subset of $M$ is finite.
 - **Density.** $M$ has lower asymptotic density zero. In fact, for arbitrarily large $m$, the entire interval $[m,2^m)$ is disjoint from $M$.
