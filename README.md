@@ -36,7 +36,7 @@ M<_{\mathrm{tt}}K',\qquad
 M\oplus K\equiv_{\mathrm{tt}}K'.
 $$
 
-Thus $M$ and $K$ are tt-incomparable, yet together they compute $K'$ by a truth table. The formalization also proves Kinber’s existence result by constructing an acceptable numbering $\psi$ with $\mathrm{MIN}_\psi\equiv_{\mathrm{tt}}K'$. Hence the tt-degree of the minimal indices depends on the choice of acceptable numbering.
+Thus $M$ and $K$ are tt-incomparable, yet together they compute $K'$ by a truth table. The formalization also proves Kinber’s existence result by constructing an acceptable numbering $\psi$ with $`\mathrm{MIN}_\psi\equiv_{\mathrm{tt}}K'`$. Hence the tt-degree of the minimal indices depends on the choice of acceptable numbering.
 
 | Result | Lean declaration in the `MinimalIndices` namespace |
 | --- | --- |
