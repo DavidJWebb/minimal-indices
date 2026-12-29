@@ -1,2 +1,2 @@
 module
-public import MinimalIndices.Main
+public import MinimalIndices.Density
