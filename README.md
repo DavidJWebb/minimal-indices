@@ -48,7 +48,7 @@ Thus $M$ and $K$ are tt-incomparable, yet together they compute $K'$ by a truth 
 
 ## Further properties
 
-**The arXiv version of the paper does not include the following two theorems, nor their corollary.** They concern the same `Construction.φ` as Theorem 3.1, and were discovered in the course of preparing the manuscript for submission.
+The following two theorems and their corollary concern the same numbering `Construction.φ` as Theorem 3.1. **They do not appear in the arXiv version of the paper.**
 
 - **Immunity.** $M$ is $\Pi^0_1$-immune. It is infinite, and every co-c.e. subset of $M$ is finite.
 - **Density.** $M$ has lower asymptotic density zero. In fact, for arbitrarily large $m$, the entire interval $[m,2^m)$ is disjoint from $M$.
@@ -75,7 +75,7 @@ lake exe cache get
 lake build
 ```
 
-The first Lake command fetches the Mathlib cache. The second builds the project, including the imported parts of the Tour. The first checkout of the Tour’s dependencies is large. To build just the original theorems, use `lake build MinimalIndices.Main`.
+The first Lake command fetches the Mathlib cache. The second builds the project, including the imported parts of the Tour. The first checkout of the Tour’s dependencies is large. To build only the results on truth-table degrees, use `lake build MinimalIndices.Main`.
 
 To inspect the statements and their axioms, put the following in `Check.lean` at the project root and run `lake env lean Check.lean`.
 
@@ -104,7 +104,7 @@ open MinimalIndices
 
 All five results inspected with `#print axioms` depend only on `propext`, `Classical.choice` and `Quot.sound`. The definition of `Construction.φ` uses choice to name the numbering determined by the enumerated graph. The proof of `Construction.φ_acceptable` includes its uniform partial computability.
 
-[MinimalIndices.lean](MinimalIndices.lean) imports `MinimalIndices.Density`, which imports `MinimalIndices.LowerDensity` and `MinimalIndices.Immunity`. The latter imports the original `MinimalIndices.Main` and the interface to the Tour in `MinimalIndices.Dekker`. Like the Tour, the full project uses ordinary `import` syntax. Files that begin with `module` can still import `MinimalIndices.Main` for the original results. For a smaller import, use `import MinimalIndices.Background` for the background theorems, `import MinimalIndices.Reductions` for tt and wtt reducibility, or `import MinimalIndices.Numbering` for the basic computability definitions.
+[MinimalIndices.lean](MinimalIndices.lean) imports `MinimalIndices.Density`, which imports `MinimalIndices.LowerDensity` and `MinimalIndices.Immunity`. The latter imports `MinimalIndices.Main` and the interface to the Tour in `MinimalIndices.Dekker`. Like the Tour, the full project uses ordinary `import` syntax. Files that begin with `module` can import `MinimalIndices.Main` for the results on truth-table degrees. For a smaller import, use `import MinimalIndices.Background` for the background theorems, `import MinimalIndices.Reductions` for tt and wtt reducibility, or `import MinimalIndices.Numbering` for the basic computability definitions.
 
 ## Proof outline
 
@@ -139,7 +139,7 @@ The sequence $2^{p_n}$ has computable tail ranges. Immunity forces $M$ to miss a
 
 For the main argument, start with [Main.lean](MinimalIndices/Main.lean). The key intermediate results are [`Schedule.schedule`](MinimalIndices/Injury.lean), [`Construction.realization`](MinimalIndices/Columns.lean) and [`wtt_of_oddCoding`](MinimalIndices/Recovery.lean).
 
-The tables list the modules in dependency order. The middle column gives the direct imports within this project, omitting the `MinimalIndices.` prefix.
+The tables below list the modules in dependency order. The middle column gives the direct imports within this project, omitting the `MinimalIndices.` prefix. To follow the paper section by section, see the [proof index](#proof-index).
 
 ### Background and finite combinatorics
 
@@ -191,7 +191,7 @@ Stage $s$ considers graph entries $(x,y,v)$ of code at most $s$. To compute $V_{
 
 ## Dependencies and credits
 
-The [Lake configuration](lakefile.toml) declares three direct dependencies. The [manifest](lake-manifest.json) records the exact revisions of these packages and their transitive dependencies. This branch uses Lean and Mathlib 4.36.0 to match the Tour. The separate `palomar` branch retains the original Lean 4.37.0 environment.
+The [Lake configuration](lakefile.toml) declares three direct dependencies. The [manifest](lake-manifest.json) records the exact revisions of these packages and their transitive dependencies. This branch uses Lean and Mathlib 4.36.0 to match the Tour. The `palomar` branch uses Lean 4.37.0.
 
 - [**Mathlib 4.36.0**](https://github.com/leanprover-community/mathlib4/tree/v4.36.0/Mathlib/Computability) supplies partial recursive functions, program codes, bounded evaluation, and one-one and many-one reducibility. It also supplies the combinatorics for the Ramsey argument, the limit inferior and the estimate that $m/2^m$ tends to zero. The reference numbering $\theta$ uses `Nat.Partrec.Code.eval`. A c.e. set `A` is represented by `CE A`, an abbreviation for `REPred (· ∈ A)`.
 - [**lattice-initial-segments**](https://github.com/bjoernkjoshanssen/lattice-initial-segments/tree/5c0ad2b26b9aeea24294c306ea1deca6c29ffc05) by Bjørn Kjos-Hanssen is pinned to `5c0ad2b`. `Lists` imports `LatticeInitialSegments.Projection` for computable list operations. `Jump` imports `LatticeInitialSegments.TotalityDegree` for the oracle machinery, the relative Post theorem and completeness of non-totality.
@@ -229,40 +229,31 @@ The [Apache License 2.0](LICENSE) applies to this project, including the code ad
 
 The one exception is [Ramsey.lean](MinimalIndices/Ramsey.lean), which adapts Liuning Peng’s proof. The entire file is licensed under [Creative Commons Attribution 4.0 International](LICENSES/CC-BY-4.0.txt).
 
-## Formalization status
+## Proof index
 
-<details>
-<summary>All 21 original proof obligations, both additional theorems and their corollary are complete</summary>
-
-- **Unwritten** means the target theorem has no Lean statement yet.
-- **Stated** means the target is stated and at least one proof it needs still uses `sorry`.
-- **Complete** means the stated result and the proofs it depends on are free of `sorry`.
-
-| Paper | Proof obligation | Status | Lean source |
-| --- | --- | --- | --- |
-| §§1–2 | Numberings, acceptability, uniform c.e. families and finite stages | Complete | [Numbering](MinimalIndices/Numbering.lean), [Enumeration](MinimalIndices/Enumeration.lean) |
-| §2 | Truth tables, bounded use, oracle machines, composition and joins | Complete | [Reductions](MinimalIndices/Reductions.lean) |
-| §2 | The jump, relative Post theorem and $\mathrm{FIN}\equiv_m K'$ | Complete | [Jump](MinimalIndices/Jump.lean) |
-| §2 | Schaefer’s criterion and Kinber’s positive example | Complete | [Background](MinimalIndices/Background.lean), [Positive](MinimalIndices/Positive.lean) |
-| §2.1 | Meyer’s reduction and its behavior on the empty and full oracles | Complete | [Meyer](MinimalIndices/Meyer.lean) |
-| Appendix, Lemma 3.3 | Uniform $V_e$, initial segments and $\mathrm{MIN}_\varphi\leq_1\mathrm{FIN}$ | Complete | [Agreement](MinimalIndices/Agreement.lean) |
-| §3.1 | Finite Ramsey bound for pairs and effective choice of a largest homogeneous set | Complete | [Ramsey](MinimalIndices/Ramsey.lean), [Coloring](MinimalIndices/Coloring.lean) |
-| §3.1 | Color pairs by induced tables and exclude an output vector | Complete | [Tables](MinimalIndices/Tables.lean) |
-| §3.2 | Column functions, reserved copies and the final triple | Complete | [Limit](MinimalIndices/Limit.lean), [Columns](MinimalIndices/Columns.lean) |
-| §3.3 | Endpoint bounds, remaining reserve and the descending pass | Complete | [Endpoints](MinimalIndices/Endpoints.lean), [Action](MinimalIndices/Action.lean) |
-| §§3.3–3.4 | Wait for tables, act once and enumerate $D$ on disjoint inputs | Complete | [Diagonal](MinimalIndices/Diagonal.lean) |
-| §3.4, steps 1–3 | Computable history, recorded columns and former middle indices | Complete | [Schedule](MinimalIndices/Schedule.lean) |
-| §3.4, step 4 | Graph enumeration from earlier snapshots | Complete | [Graph](MinimalIndices/Graph.lean) |
-| §3.5 | At most $2n+2$ changes, stabilization, avoidance and persistence | Complete | [Triples](MinimalIndices/Triples.lean), [Injury](MinimalIndices/Injury.lean) |
-| §3.5 | One c.e. set $D$ defeating every oracle with an allowed shape | Complete | [Diagonal](MinimalIndices/Diagonal.lean), [Injury](MinimalIndices/Injury.lean) |
-| §3.5 | Consistency, acceptability, shape and odd coding for the numbering | Complete | [Limit](MinimalIndices/Limit.lean), [Columns](MinimalIndices/Columns.lean) |
-| §3.5 | Recover $\mathrm{FIN}$ from the history, shape and odd coding | Complete | [Recovery](MinimalIndices/Recovery.lean) |
-| §3.5 | Final deduction from those two properties | Complete | [`conclude_main`](MinimalIndices/Background.lean) |
-| Theorem 3.1 | Existence of the required acceptable numbering | Complete | [`exists_acceptable_tt_incomplete`](MinimalIndices/Main.lean) |
-| Corollary 3.9 | Three tt-degree conclusions under the reduction hypotheses | Complete | [`tt_consequences`](MinimalIndices/Background.lean) |
-| Corollary 3.9 | Apply the conclusions to the numbering of Theorem 3.1 | Complete | [`corollary_3_9`](MinimalIndices/Main.lean) |
-| Beyond the arXiv version | $\Pi^0_1$-immunity | Complete | [`φ_MIN_pi01Immune`](MinimalIndices/Immunity.lean) |
-| Beyond the arXiv version | Zero lower asymptotic density | Complete | [`φ_MIN_lowerDensity`](MinimalIndices/Density.lean) |
-| Beyond the arXiv version | Failure of the Kolmogorov property | Complete | [`φ_not_kolmogorov`](MinimalIndices/Density.lean) |
-
-</details>
+| Paper reference | Result or construction | Lean source |
+| --- | --- | --- |
+| §§1–2 | Numberings, acceptability, uniform c.e. families and finite stages | [Numbering](MinimalIndices/Numbering.lean), [Enumeration](MinimalIndices/Enumeration.lean) |
+| §2 | Truth tables, bounded use, oracle machines, composition and joins | [Reductions](MinimalIndices/Reductions.lean) |
+| §2 | The jump, relative Post theorem and $\mathrm{FIN}\equiv_m K'$ | [Jump](MinimalIndices/Jump.lean) |
+| §2 | Schaefer’s criterion and Kinber’s positive example | [Background](MinimalIndices/Background.lean), [Positive](MinimalIndices/Positive.lean) |
+| §2.1 | Meyer’s reduction and its behavior on the empty and full oracles | [Meyer](MinimalIndices/Meyer.lean) |
+| Appendix, Lemma 3.3 | Uniform $V_e$, initial segments and $\mathrm{MIN}_\varphi\leq_1\mathrm{FIN}$ | [Agreement](MinimalIndices/Agreement.lean) |
+| §3.1 | Finite Ramsey bound for pairs and effective choice of a largest homogeneous set | [Ramsey](MinimalIndices/Ramsey.lean), [Coloring](MinimalIndices/Coloring.lean) |
+| §3.1 | Coloring pairs by induced truth tables and excluding an output vector | [Tables](MinimalIndices/Tables.lean) |
+| §3.2 | Column functions, reserved copies and the final triple | [Limit](MinimalIndices/Limit.lean), [Columns](MinimalIndices/Columns.lean) |
+| §3.3 | Endpoint bounds, remaining reserve and the descending pass | [Endpoints](MinimalIndices/Endpoints.lean), [Action](MinimalIndices/Action.lean) |
+| §§3.3–3.4 | At most one action per requirement and enumeration of $D$ on disjoint inputs | [Diagonal](MinimalIndices/Diagonal.lean) |
+| §3.4, steps 1–3 | Computable history, recorded columns and former middle indices | [Schedule](MinimalIndices/Schedule.lean) |
+| §3.4, step 4 | Graph enumeration from earlier snapshots | [Graph](MinimalIndices/Graph.lean) |
+| §3.5 | At most $2n+2$ changes, stabilization, avoidance and persistence | [Triples](MinimalIndices/Triples.lean), [Injury](MinimalIndices/Injury.lean) |
+| §3.5 | One c.e. set $D$ defeating every oracle with an allowed shape | [Diagonal](MinimalIndices/Diagonal.lean), [Injury](MinimalIndices/Injury.lean) |
+| §3.5 | Consistency, acceptability, shape and odd coding for the numbering | [Limit](MinimalIndices/Limit.lean), [Columns](MinimalIndices/Columns.lean) |
+| §3.5 | Recovery of $\mathrm{FIN}$ from the history, shape and odd coding | [Recovery](MinimalIndices/Recovery.lean) |
+| §3.5 | Theorem 3.1 from diagonalization and recovery of $\mathrm{FIN}$ | [`conclude_main`](MinimalIndices/Background.lean) |
+| Theorem 3.1 | Existence of the required acceptable numbering | [`exists_acceptable_tt_incomplete`](MinimalIndices/Main.lean) |
+| Corollary 3.9 | Three tt-degree conclusions under the reduction hypotheses | [`tt_consequences`](MinimalIndices/Background.lean) |
+| Corollary 3.9 | The three degree conclusions for the numbering of Theorem 3.1 | [`corollary_3_9`](MinimalIndices/Main.lean) |
+| Beyond the arXiv version | $\Pi^0_1$-immunity | [`φ_MIN_pi01Immune`](MinimalIndices/Immunity.lean) |
+| Beyond the arXiv version | Zero lower asymptotic density | [`φ_MIN_lowerDensity`](MinimalIndices/Density.lean) |
+| Beyond the arXiv version | Failure of the Kolmogorov property | [`φ_not_kolmogorov`](MinimalIndices/Density.lean) |
